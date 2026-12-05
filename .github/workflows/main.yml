@@ -44,7 +44,6 @@ jobs:
             -DCMAKE_C_FLAGS="-mcpu=cortex-a73" \
             -DCMAKE_CXX_FLAGS="-mcpu=cortex-a73" \
             -DCACHE_NAME_SUFFIX="${RT_VERSION}" \
-            -DWITH_LTO=ON \
             -DBUILD_BUNDLE=ON -DBUNDLE_BASE_INSTALL_DIR="$PWD/install"
 
       - name: Build
