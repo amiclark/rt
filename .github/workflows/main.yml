@@ -32,7 +32,7 @@ jobs:
       - name: ccache
         uses: actions/cache@v4
         with:
-          path: /root/.cache/ccache
+          path: /github/home/.cache/ccache
           key: rt-ccache-${{ github.run_id }}
           restore-keys: rt-ccache-
 
@@ -115,6 +115,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rawtherapee-${RT_VERSION}-aarch64-bundle
-          path: rawtherapee-${RT_VERSION}-aarch64-bundle.tar.gz
+          name: rawtherapee-${{ env.RT_VERSION }}-aarch64-bundle
+          path: rawtherapee-${{ env.RT_VERSION }}-aarch64-bundle.tar.gz
           retention-days: 90
