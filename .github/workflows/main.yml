@@ -3,9 +3,7 @@ env:
   RT_VERSION: "5.13"
 
 on:
-  push:
-    paths:
-      - '.github/workflows/rawtherapee.yml'
+  workflow_dispatch: 
 
 jobs:
   build:
