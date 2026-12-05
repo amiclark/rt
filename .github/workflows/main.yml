@@ -3,7 +3,10 @@ env:
   RT_VERSION: "5.13"
 
 on:
-  workflow_dispatch: 
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rawtherapee.yml'
 
 jobs:
   build:
@@ -14,7 +17,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            build-essential cmake ninja-build pkg-config ccache patchelf \
+            git build-essential cmake ninja-build pkg-config ccache patchelf \
             wget ca-certificates autoconf automake libtool \
             libgtk-3-dev libgtk-3-bin libgtkmm-3.0-dev liblensfun-dev librsvg2-dev \
             liblcms2-dev libfftw3-dev libiptcdata0-dev libtiff-dev \
