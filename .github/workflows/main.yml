@@ -1,52 +1,58 @@
 name: Build RawTherapee
-on: workflow_dispatch
+env:
+  RT_VERSION: "5.13"
+
+on:
+  push:
+    paths:
+      - '.github/workflows/rawtherapee.yml'
 
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
+    container: debian:trixie
     steps:
       - name: Deps
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build pkg-config ccache \
-            autoconf automake libtool \
-            libgtk-3-dev libgtkmm-3.0-dev liblensfun-dev librsvg2-dev \
-            liblcms2-dev libfftw3-dev libiptcdata0-dev libtiff-dev \
-            libcanberra-gtk3-dev libexiv2-dev libexpat1-dev \
-            libpng-dev zlib1g-dev libjpeg-dev
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential cmake ninja-build \
+            pkg-config ccache wget ca-certificates autoconf automake libtool \
+            libgtk-3-dev libgtkmm-3.0-dev liblensfun-dev librsvg2-dev liblcms2-dev \
+            libfftw3-dev libiptcdata0-dev libtiff-dev libcanberra-gtk3-dev \
+            libexiv2-dev libexpat1-dev libpng-dev zlib1g-dev libjpeg62-turbo-dev
 
       - name: Source
         run: |
-          wget https://github.com/RawTherapee/RawTherapee/releases/download/5.13/rawtherapee-5.13.tar.xz
-          tar xf rawtherapee-5.13.tar.xz
+          wget -q https://github.com/RawTherapee/RawTherapee/releases/download/${RT_VERSION}/rawtherapee-${RT_VERSION}.tar.xz
+          tar xf rawtherapee-${RT_VERSION}.tar.xz
 
       - name: ccache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/ccache
-          key: ccache-${{ github.run_id }}
-          restore-keys: ccache-
+          path: /root/.cache/ccache
+          key: rt-ccache-${{ github.run_id }}
+          restore-keys: rt-ccache-
 
       - name: Configure
         run: |
-          cmake -B rawtherapee-5.13/build -G Ninja -S rawtherapee-5.13 \
+          cmake -B rawtherapee-${RT_VERSION}/build -G Ninja -S rawtherapee-${RT_VERSION} \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_C_FLAGS="-mcpu=cortex-a78" \
             -DCMAKE_CXX_FLAGS="-mcpu=cortex-a78" \
-            -DCACHE_NAME_SUFFIX="5.13" \
+            -DCACHE_NAME_SUFFIX="${RT_VERSION}" \
             -DBUILD_BUNDLE=ON -DBUNDLE_BASE_INSTALL_DIR="$PWD/install"
 
       - name: Build
-        run: cmake --build rawtherapee-5.13/build -j4
+        run: cmake --build rawtherapee-${RT_VERSION}/build -j4
 
       - name: Install + package
         run: |
-          cmake --install rawtherapee-5.13/build
-          tar -C install -czf rawtherapee-5.13-aarch64.tar.gz .
+          cmake --install rawtherapee-${RT_VERSION}/build
+          tar -C install -czf rawtherapee-${RT_VERSION}-aarch64.tar.gz .
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rawtherapee-5.13-aarch64
-          path: rawtherapee-5.13-aarch64.tar.gz
+          name: rawtherapee-${RT_VERSION}-aarch64
+          path: rawtherapee-${RT_VERSION}-aarch64.tar.gz
           retention-days: 90
