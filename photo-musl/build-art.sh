@@ -55,9 +55,9 @@ cmake --build build --parallel -- -k 50
 echo '==> Smoke test (static init + engine load, no display needed)'
 set +e
 smoked=0
-for b in art-cli ART-cli art; do
-    if [ -x "build/$b" ]; then
-        "./build/$b" >/dev/null 2>&1
+for b in build/src/art-cli build/src/ART-cli build/src/art build/src/ART; do
+    if [ -x "$b" ]; then
+        "./$b" >/dev/null 2>&1
         rc=$?
         if [ "$rc" -ge 128 ]; then
             echo "$b died by signal (exit $rc)" >&2
@@ -70,8 +70,8 @@ for b in art-cli ART-cli art; do
 done
 set -e
 if [ "$smoked" -eq 0 ]; then
-    echo 'no cli binary found in build dir:' >&2
-    ls build >&2
+    echo 'no cli binary found in build/src:' >&2
+    ls build/src >&2
     exit 1
 fi
 
