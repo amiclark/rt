@@ -1,0 +1,42 @@
+name: Build photo stack (Alpine musl)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/photo-musl.yml'
+      - 'photo-musl/**'
+
+jobs:
+  rawtherapee:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      # docker-run (not container:) so node20-based actions stay on the glibc host
+      - name: Build in Alpine container
+        run: |
+          docker run --rm --platform linux/arm64 \
+            -v "$PWD:/ws" -w /ws \
+            alpine:3.24 sh photo-musl/build-rt.sh
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rawtherapee-5.13-musl-aarch64
+          path: out-rt
+          if-no-files-found: error
+
+  art:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build in Alpine container
+        run: |
+          docker run --rm --platform linux/arm64 \
+            -v "$PWD:/ws" -w /ws \
+            alpine:3.24 sh photo-musl/build-art.sh
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: art-1.26.11-musl-aarch64
+          path: out-art
+          if-no-files-found: error
