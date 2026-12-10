@@ -6,12 +6,12 @@ anland Alpine container.
 
 ## Install (inside the anland Alpine container)
 
-One-time runtime deps:
+One-time runtime deps (exact Alpine 3.24 package names — verified):
 
 ```sh
-apk add exiv2 fftw glib gtk+3.0 gtkmm3.0 lcms2 lensfun libcanberra-gtk3 \
-    libiptcdata libjpeg-turbo libjxl libpng libraw librsvg libsigc++ \
-    libtiff zlib libgomp libstdc++ vulkan-loader
+apk add gtkmm3 exiv2-libs fftw-single-libs lensfun tiff libjxl \
+    libcanberra-gtk3 libcanberra lcms2 libpng libraw librsvg libsigc++ \
+    libiptcdata libgomp libstdc++ vulkan-loader
 ```
 
 Then:
