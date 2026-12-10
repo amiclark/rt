@@ -1,61 +1,82 @@
-# niri-anland — Alpine 3.24, aarch64, musl
+# anland on Alpine 3.24 — niri-anland + mesa-for-android-container
 
-Anland-patched niri (Wayland compositor producer) built on Alpine 3.24 from:
+Two artifacts from this workflow:
 
-- anland `legacy` @ `457a396b8ecb615e82978eb2081cb77a71b6037d` (producers/niri Arch_v5 recipe)
-- niri @ `8ed0da44d974c32c6877d2f4630c314da0717ecb` (v26.04 lineage)
-- smithay @ `ff5fa7df392cecfba049ffed55cdaa4e98a8e7ef` + anland text-input backport patch
-- cargo features: `dbus,xdp-gnome-screencast` (systemd feature off — no systemd in the container)
+1. **`alpine-3.24-anland-niri-aarch64.tar.xz`** — full rootfs, ready to import
+   (LXC manager, Droidspaces, chroot).
+2. **`niri-anland-alpine3.24-aarch64.tar.xz`** — compositor package only
+   (extract over an existing Alpine 3.24).
 
-Contents: `/usr/bin/niri-anland` (compositor), `/usr/lib/libanland_niri_bridge.so`,
-`/usr/lib/libdisplay_producer.so`, `/usr/bin/anland-niri-session` (launcher with
-the legacy KGSL env defaults), `/usr/share/doc/niri-anland/default-config.kdl`.
+Build provenance: anland `legacy` @ `457a396b` (producers/niri Arch_v5 recipe),
+niri @ `8ed0da44` (v26.04 lineage), smithay @ `ff5fa7df` + anland text-input
+backport, cargo features `dbus,xdp-gnome-screencast` (systemd feature off — no
+systemd in the container). Built on Alpine 3.24, musl, native aarch64.
 
-## Install (inside the Alpine container)
+## 1. The rootfs
 
-1. Runtime deps:
+Contains: Alpine 3.24 base (OpenRC, openssh, git, curl, htop), the
+niri-anland compositor + `anland-niri-session` launcher,
+mesa-for-android-container (freedreno GL + turnip Vulkan on kgsl), alacritty,
+fuzzel, waybar, pipewire + wireplumber, dejavu fonts, mesa-utils.
 
-   ```sh
-   apk add mesa libdrm libinput libseat libxkbcommon pango glib \
-       libdisplay-info pipewire eudev-libs wayland-libs-server \
-       wayland-libs-client dbus-libs
-   ```
+### First boot (after import)
 
-2. GPU stack: overwrite Mesa with the mesa-for-android-container build
-   (github.com/lfdevs/mesa-for-android-container releases, file suffix
-   `alpine_3.24_arm64` — freedreno GL + turnip Vulkan on kgsl):
-
-   ```sh
-   tar -zxvf mesa-for-android-container*alpine_3.24_arm64*.tar.gz -C /
-   ldconfig
-   ```
-
-3. This package:
-
-   ```sh
-   tar -xJf niri-anland-alpine3.24-aarch64.tar.xz -C /
-   ```
-
-4. Display socket: bind the Android daemon socket as `/run/display.sock`
-   (same bind your Debian/Droidspaces container uses):
+1. Android side: the matching `virtual-drm-daemon` module and the anland
+   consumer app must be installed and running (the same ones the Debian
+   container uses).
+2. Bind the daemon socket into the container:
 
    ```text
    /data/local/tmp/display_daemon.sock -> /run/display.sock
    ```
 
-   The Android side needs the matching `virtual-drm-daemon` module and the
-   anland consumer app installed and running. If the daemon restarts, the
-   socket inode changes — rebind before starting a session.
+   Same bind as the Debian container. If the daemon restarts, the socket
+   inode changes — rebind before starting a session.
+3. Create a normal user (the compositor shouldn't run as root):
 
-5. Run as a normal user (not root):
+   ```sh
+   adduser -D ami
+   ```
+
+4. Audio (optional, run as that user): `pipewire &` then `wireplumber &`.
+5. Start the session as that user:
 
    ```sh
    anland-niri-session
    ```
 
+   Launcher: fuzzel (`Mod+D` in the default config), terminal: alacritty.
    Config lives at `~/.config/niri/config.kdl`
-   (see `/usr/share/doc/niri-anland/default-config.kdl`).
+   (default at `/usr/share/doc/niri-anland/default-config.kdl`).
 
-Verify GPU inside the session: `glinfo`/`eglinfo` should show
-`freedreno` / `FD610` with `MESA_LOADER_DRIVER_OVERRIDE=kgsl` (the launcher
-exports it).
+### GPU check
+
+```sh
+MESA_LOADER_DRIVER_OVERRIDE=kgsl eglinfo -B
+```
+
+should show `freedreno` / `FD610` (the launcher exports the override anyway).
+
+## 2. The compositor-only package
+
+Contents: `/usr/bin/niri-anland`, `/usr/lib/libanland_niri_bridge.so`,
+`/usr/lib/libdisplay_producer.so`, `/usr/bin/anland-niri-session`,
+`/usr/share/doc/niri-anland/default-config.kdl`.
+
+Install over an existing Alpine 3.24:
+
+```sh
+# runtime deps
+apk add mesa mesa-dri-gallium mesa-egl mesa-gbm mesa-gl mesa-gles \
+    mesa-vulkan-freedreno libdrm libinput libseat libxkbcommon pango glib \
+    libdisplay-info pipewire eudev-libs wayland-libs-server \
+    wayland-libs-client dbus-libs
+
+# GPU stack: mesa-for-android-container (alpine_3.24_arm64 suffix)
+tar -zxvf mesa-for-android-container*alpine_3.24_arm64*.tar.gz -C /
+
+# this package
+tar -xJf niri-anland-alpine3.24-aarch64.tar.xz -C /
+```
+
+Then the same socket bind + `anland-niri-session` as above.

@@ -27,10 +27,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: niri-anland-alpine3.24-aarch64
-          path: |
-            out/niri-anland-alpine3.24-aarch64.tar.xz
-            out/niri-anland-alpine3.24-aarch64.tar.xz.sha256
-            out/build-info.txt
-            out/INSTALL.md
+          name: anland-alpine3.24-aarch64
+          path: out
           if-no-files-found: error
