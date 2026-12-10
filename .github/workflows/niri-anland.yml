@@ -1,0 +1,36 @@
+name: Build niri-anland (Alpine)
+env:
+  ALPINE_VERSION: "3.24"
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/niri-anland.yml'
+      - 'niri-alpine/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      # Build inside alpine:3.24 so the result is native musl aarch64.
+      # (docker-run instead of `container:` so node20-based actions stay on
+      # the glibc host — node binaries don't run under musl.)
+      - name: Build in Alpine container
+        run: |
+          docker run --rm --platform linux/arm64 \
+            -v "$PWD:/ws" -w /ws \
+            "alpine:${ALPINE_VERSION}" sh niri-alpine/build.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: niri-anland-alpine3.24-aarch64
+          path: |
+            out/niri-anland-alpine3.24-aarch64.tar.xz
+            out/niri-anland-alpine3.24-aarch64.tar.xz.sha256
+            out/build-info.txt
+            out/INSTALL.md
+          if-no-files-found: error
