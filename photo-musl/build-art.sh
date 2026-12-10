@@ -13,7 +13,8 @@ apk add --no-cache build-base cmake samurai pkgconf curl tar xz git \
     bzip2-dev exiv2-dev expat-dev fftw-dev glib-dev gtk+3.0-dev gtkmm3-dev \
     lcms2-dev lensfun-dev libcanberra-dev libiptcdata-dev libjpeg-turbo-dev \
     libjxl-dev libpng-dev libraw-dev librsvg-dev libsigc++-dev tiff-dev \
-    zlib-dev vulkan-headers vulkan-loader-dev opencolorio-dev glslang shaderc
+    zlib-dev vulkan-headers vulkan-loader-dev opencolorio-dev glslang shaderc \
+    simde-dev
 
 echo '==> Building mimalloc'
 git init -q mimalloc

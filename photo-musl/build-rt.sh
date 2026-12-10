@@ -8,7 +8,9 @@ set -eu
 RT_VERSION=5.13
 
 echo '==> Installing build dependencies'
+# libtool/autoconf/automake/m4: RT 5.13 vendors LibRaw and builds it with autotools
 apk add --no-cache build-base cmake samurai pkgconf curl tar xz git \
+    libtool autoconf automake m4 \
     bzip2-dev exiv2-dev expat-dev fftw-dev glib-dev gtk+3.0-dev gtkmm3-dev \
     lcms2-dev lensfun-dev libcanberra-dev libiptcdata-dev libjpeg-turbo-dev \
     libjxl-dev libpng-dev libraw-dev librsvg-dev libsigc++-dev tiff-dev \
