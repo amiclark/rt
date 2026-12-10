@@ -30,6 +30,12 @@ git init -q art
 git -C art fetch -q --depth 1 https://bitbucket.org/agriggio/art.git "$ART_TAG"
 git -C art checkout -q FETCH_HEAD
 
+# Alpine fortify-headers' unistd.h swab wrapper clashes with art::engine::swab
+# (__typeof__(swab) picks up ART's namespaced function -> compile error).
+# Rename to art_swab: declaration (utils.h), definition (utils.cc), call sites.
+sed -i 's/swab *(/art_swab(/g' art/src/engine/utils.h art/src/engine/utils.cc \
+    art/src/engine/imageio.cc art/src/engine/dcraw.cc
+
 echo '==> Configuring'
 cmake -B build -G Ninja -S art \
     -DCMAKE_BUILD_TYPE=Release \
