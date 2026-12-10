@@ -53,27 +53,23 @@ echo '==> Building'
 cmake --build build --parallel -- -k 50
 
 echo '==> Smoke test (static init + engine load, no display needed)'
-set +e
-smoked=0
-for b in build/src/art-cli build/src/ART-cli build/src/art build/src/ART; do
-    if [ -x "$b" ]; then
-        "./$b" >/dev/null 2>&1
-        rc=$?
-        if [ "$rc" -ge 128 ]; then
-            echo "$b died by signal (exit $rc)" >&2
-            exit 1
-        fi
-        echo "    $b exit code: $rc (clean, no signal)"
-        smoked=1
-        break
-    fi
-done
-set -e
-if [ "$smoked" -eq 0 ]; then
-    echo 'no cli binary found in build/src:' >&2
-    ls build/src >&2
+# ART's targets (art, art-cli) land in build/src/gui/
+BIN=$(find build/src -type f -name '*-cli' | head -1)
+[ -n "$BIN" ] || BIN=$(find build/src -type f -name 'art' -o -type f -name 'ART' | head -1)
+if [ -z "$BIN" ]; then
+    echo 'no binary found under build/src:' >&2
+    find build/src -type f | head -50 >&2
     exit 1
 fi
+set +e
+"$BIN" >/dev/null 2>&1
+rc=$?
+set -e
+if [ "$rc" -ge 128 ]; then
+    echo "$BIN died by signal (exit $rc)" >&2
+    exit 1
+fi
+echo "    $BIN exit code: $rc (clean, no signal)"
 
 echo '==> Packaging'
 mkdir -p pkg out-art
