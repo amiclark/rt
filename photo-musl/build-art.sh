@@ -34,13 +34,16 @@ cmake -B build -G Ninja -S art \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_C_FLAGS="-mcpu=cortex-a73" \
-    -DCMAKE_CXX_FLAGS="-mcpu=cortex-a73" \
+    -DCMAKE_CXX_FLAGS="-mcpu=cortex-a73 -include iostream" \
     -DCACHE_NAME_SUFFIX="$ART_TAG" \
     -DENABLE_VULKAN=ON \
     -DENABLE_SIMDE=ON
 
 echo '==> Building'
-cmake --build build --parallel
+# -include iostream: 20+ ART sources use std::cout/cerr without including
+# <iostream>; glibc builds get it transitively, Alpine's libstdc++ does not.
+# -k 50: surface ALL compile errors in one run instead of dying at the first.
+cmake --build build --parallel -- -k 50
 
 echo '==> Smoke test (static init + engine load, no display needed)'
 set +e

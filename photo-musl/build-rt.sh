@@ -8,7 +8,7 @@ set -eu
 RT_VERSION=5.13
 
 echo '==> Installing build dependencies'
-apk add --no-cache build-base cmake samurai pkgconf curl tar xz \
+apk add --no-cache build-base cmake samurai pkgconf curl tar xz git \
     bzip2-dev exiv2-dev expat-dev fftw-dev glib-dev gtk+3.0-dev gtkmm3-dev \
     lcms2-dev lensfun-dev libcanberra-dev libiptcdata-dev libjpeg-turbo-dev \
     libjxl-dev libpng-dev libraw-dev librsvg-dev libsigc++-dev tiff-dev \
@@ -24,11 +24,11 @@ cmake -B build -G Ninja -S "rawtherapee-${RT_VERSION}" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_C_FLAGS="-mcpu=cortex-a73" \
-    -DCMAKE_CXX_FLAGS="-mcpu=cortex-a73" \
+    -DCMAKE_CXX_FLAGS="-mcpu=cortex-a73 -include iostream" \
     -DCACHE_NAME_SUFFIX="${RT_VERSION}"
 
 echo '==> Building'
-cmake --build build --parallel
+cmake --build build --parallel -- -k 50
 
 echo '==> Smoke test (static init + engine load, no display needed)'
 set +e
