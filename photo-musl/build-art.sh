@@ -13,7 +13,7 @@ apk add --no-cache build-base cmake samurai pkgconf curl tar xz git \
     bzip2-dev exiv2-dev expat-dev fftw-dev glib-dev gtk+3.0-dev gtkmm3-dev \
     lcms2-dev lensfun-dev libcanberra-dev libiptcdata-dev libjpeg-turbo-dev \
     libjxl-dev libpng-dev libraw-dev librsvg-dev libsigc++-dev tiff-dev \
-    zlib-dev vulkan-headers vulkan-loader-dev glslang-dev
+    zlib-dev vulkan-headers vulkan-loader-dev opencolorio-dev glslang shaderc
 
 echo '==> Building mimalloc'
 git init -q mimalloc
@@ -35,7 +35,9 @@ cmake -B build -G Ninja -S art \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_C_FLAGS="-mcpu=cortex-a73" \
     -DCMAKE_CXX_FLAGS="-mcpu=cortex-a73" \
-    -DCACHE_NAME_SUFFIX="$ART_TAG"
+    -DCACHE_NAME_SUFFIX="$ART_TAG" \
+    -DENABLE_VULKAN=ON \
+    -DENABLE_SIMDE=ON
 
 echo '==> Building'
 cmake --build build --parallel
