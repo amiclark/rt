@@ -74,6 +74,9 @@ echo "    $BIN exit code: $rc (clean, no signal)"
 echo '==> Packaging'
 mkdir -p pkg out-art
 DESTDIR="$PWD/pkg" cmake --install build
+# mimalloc is built from source (no Alpine package) and links DYNAMICALLY
+# (libmimalloc.so.3) — it must ship inside the tarball or ART won't load.
+cp -L /usr/lib/libmimalloc.so.3 pkg/usr/lib/libmimalloc.so.3
 
 BIN=$(ls pkg/usr/bin | head -20)
 echo "installed binaries: $BIN" >> out-art/build-info.txt 2>/dev/null || { mkdir -p out-art; echo "installed binaries: $BIN" > out-art/build-info.txt; }
