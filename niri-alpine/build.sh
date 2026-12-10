@@ -108,8 +108,8 @@ apk add --root "$ROOTFS" --initdb --no-cache \
 # GPU stack: mesa-for-android-container (freedreno GL + turnip Vulkan on kgsl)
 MESA_URL=$(curl -s "https://api.github.com/repos/lfdevs/mesa-for-android-container/releases?per_page=30" \
     | tr '"' '\n' \
-    | grep -E '/download/.*alpine_3\.24_arm64.*\.tar\.gz$' \
-    | grep -v turnip | head -1)
+    | grep -E '/download/mesa-[^/]*/mesa-for-android-container_[^ ]*alpine_3\.24_arm64\.tar\.gz$' \
+    | head -1)
 if [ -z "$MESA_URL" ]; then
     echo 'ERROR: no mesa-for-android-container alpine_3.24_arm64 asset found' >&2
     exit 1
